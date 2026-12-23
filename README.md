@@ -1,8 +1,8 @@
 # FiniteVolumeMethod
 
 [![DOI](https://zenodo.org/badge/561533716.svg)](https://zenodo.org/badge/latestdoi/561533716)
-[![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://docs.sciml.ai/FiniteVolumeMethod/dev)
-[![Stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://docs.sciml.ai/FiniteVolumeMethod/stable)
+[![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://SciML.github.io/FiniteVolumeMethod.jl/dev)
+[![Stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://SciML.github.io/FiniteVolumeMethod.jl/stable)
 [![Coverage](https://codecov.io/gh/SciML/FiniteVolumeMethod.jl/branch/main/graph/badge.svg?token=XPM5KN89R6)](https://codecov.io/gh/SciML/FiniteVolumeMethod.jl)
 
 This is a Julia package for solving partial differential equations (PDEs) of the form
