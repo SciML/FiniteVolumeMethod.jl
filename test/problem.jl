@@ -345,3 +345,26 @@ end
     @inferred FVM.eval_flux_function(prob, x, y, t, α, β, γ)
     @test _q == (Φ_q(x, y, t, α, β, γ, nothing), Ψ_q(x, y, t, α, β, γ, nothing))
 end
+
+@testset "ODEProblem type does not depend on the user's functions" begin
+    # Solver code is compiled per problem type, so two problems that differ only in their
+    # functions must give the same `ODEProblem` type, for both parallel and serial parameters.
+    tri = triangulate_rectangle(0, 1, 0, 1, 5, 5, single_boundary = true)
+    mesh = FVMGeometry(tri)
+    ic = zeros(DelaunayTriangulation.num_solid_vertices(tri))
+    make_problem(D, bc) = FVMProblem(
+        mesh, BoundaryConditions(mesh, bc, Dirichlet);
+        diffusion_function = D, initial_condition = ic, final_time = 1.0
+    )
+    prob1 = make_problem((x, y, t, u, p) -> 1.0, (x, y, t, u, p) -> 0.0)
+    prob2 = make_problem((x, y, t, u, p) -> 2.0 + x, (x, y, t, u, p) -> y)
+    @test typeof(prob1) != typeof(prob2)
+    for parallel in (Val(true), Val(false))
+        ode1 = ODEProblem(prob1; parallel)
+        ode2 = ODEProblem(prob2; parallel)
+        @test typeof(ode1) == typeof(ode2)
+        @test ode1.p.prob === prob1
+        @test ode2.p.prob === prob2
+        @test ode1.p.parallel === parallel
+    end
+end

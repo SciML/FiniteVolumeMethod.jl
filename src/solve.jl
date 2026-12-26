@@ -33,11 +33,19 @@ function get_serial_parameters(prob::Union{FVMProblem, FVMSystem})
     )
 end
 
+# The `ODEProblem` type, and hence the solver code compiled for it, would otherwise depend on the
+# types of all of the user's functions through `prob`. Typing `prob` as `Any` lets one compiled
+# solver be reused across problems, at the cost of a single dynamic dispatch per right-hand side evaluation.
+function erase_prob_type(p::NT) where {K, NT <: NamedTuple{K}}
+    types = Tuple{(k === :prob ? Any : fieldtype(NT, k) for k in K)...}
+    return NamedTuple{K, types}(values(p))
+end
+
 function get_fvm_parameters(prob::Union{FVMProblem, FVMSystem}, parallel::Val{B}) where {B}
     if B
-        return get_multithreading_parameters(prob)
+        return erase_prob_type(get_multithreading_parameters(prob))
     else
-        return get_serial_parameters(prob)
+        return erase_prob_type(get_serial_parameters(prob))
     end
 end
 
