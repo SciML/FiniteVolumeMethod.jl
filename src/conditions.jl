@@ -370,8 +370,6 @@ Get the index of the function that corresponds to the [`Constrained`](@ref) cond
     ),
 ]
 
-@inline get_f(conds::Conditions{F}, fidx) where {F} = conds.functions[fidx]
-
 """
     eval_condition_fnc(conds, fidx, x, y, t, u)
 
