@@ -50,10 +50,15 @@ function random_point_inside_triangle(p, q, r)
 end
 
 function example_tri()
-    θ1 = (collect ∘ LinRange)(0, π / 2, 20)
-    θ2 = (collect ∘ LinRange)(π / 2, π, 20)
-    θ3 = (collect ∘ LinRange)(π, 3π / 2, 20)
-    θ4 = (collect ∘ LinRange)(3π / 2, 2π, 20)
+    # Use explicit (1 - t) * a + t * b interpolation instead of LinRange so the
+    # concentric-circle angles stay bit-identical across Julia versions (Julia 1.14
+    # changed Base.lerpi to a + t * (b - a), flipping cocircular annulus diagonals).
+    ts = (0:19) ./ 19
+    lerp(a, b) = [(1 - t) * a + t * b for t in ts]
+    θ1 = lerp(0, π / 2)
+    θ2 = lerp(π / 2, π)
+    θ3 = lerp(π, 3π / 2)
+    θ4 = lerp(3π / 2, 2π)
     θ4[end] = 0
     x1 = [cos.(θ1), cos.(θ2), cos.(θ3), cos.(θ4)]
     y1 = [sin.(θ1), sin.(θ2), sin.(θ3), sin.(θ4)]
