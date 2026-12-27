@@ -52,81 +52,42 @@ function jacobian_sparsity(prob::FVMSystem{N}) where {N}
 end
 jacobian_sparsity(prob::SteadyFVMProblem) = jacobian_sparsity(prob.problem)
 
-function jacobian_sparsity(tri)
-    I = Int64[]   # row indices
-    J = Int64[]   # col indices
-    V = Float64[] # values (all 1)
-    n = DelaunayTriangulation.num_solid_vertices(tri)
-    sizehint!(I, 6n) # points have, on average, six neighbours in a DelaunayTriangulation
-    sizehint!(J, 6n)
-    sizehint!(V, 6n)
+function jacobian_sparsity(tri, N = 1)
+    N <= 0 && return SparseArrays.spzeros(Float64, Int64, 0, 0)
+    n = DelaunayTriangulation.num_points(tri) * N
+    colptr = Vector{Int64}(undef, n + 1)
+    rowval = Int64[]
+    # One diagonal block per stored point and two blocks per solid edge.
+    sizehint!(rowval, (n + 2 * DelaunayTriangulation.num_solid_edges(tri) * N) * N)
+    nodes = Int64[]
+    colptr[1] = 1
     for i in DelaunayTriangulation.each_point_index(tri)
-        push!(I, i)
-        push!(J, i)
-        push!(V, 1.0)
-        !DelaunayTriangulation.has_vertex(tri, i) && continue
-        for j in get_neighbours(tri, i)
-            DelaunayTriangulation.is_ghost_vertex(j) && continue
-            push!(I, i)
-            push!(J, j)
-            push!(V, 1.0)
-        end
-    end
-    return sparse(I, J, V)
-end
-
-# Some working:
-# Suppose we have a problem that looks like this (↓ vars → node)
-#   u₁¹     u₂¹     u₃¹     ⋯       uₙ¹
-#   u₁²     u₂²     u₃²     ⋯       uₙ²
-#    ⋮        ⋮       ⋮       ⋱       ⋮
-#   u₁ᴺ     u₂ᴺ     u₃ᴺ     ⋯       uₙᴺ
-# When we write down the relationships here, we need
-# to use the linear subscripts, so that the problem above
-# is interpreted as
-#   u¹      uᴺ⁺¹     u²ᴺ⁺¹     ⋯       u⁽ⁿ⁻¹⁾ᴺ⁺¹
-#   u²      uᴺ⁺²     u²ᴺ⁺²     ⋯       u⁽ⁿ⁻¹⁾ᴺ⁺²
-#    ⋮        ⋮       ⋮          ⋱       ⋮
-#   uᴺ      u²ᴺ      u³ᴺ       ⋯       uⁿᴺ
-# With this, the ith node is at the linear indices
-# (i, 1), (i, 2), …, (i, N) ↦ (i-1)*N + j for j in 1:N.
-# In the original matrix, a node i being related to a node ℓ
-# means that the ith and ℓ columns are all related to eachother.
-function jacobian_sparsity(tri, N)
-    I = Int64[]   # row indices
-    J = Int64[]   # col indices
-    V = Float64[] # values (all 1)
-    n = DelaunayTriangulation.num_solid_vertices(tri)
-    sizehint!(I, 6n * N) # points have, on average, six neighbours in a DelaunayTriangulation.
-    sizehint!(J, 6n * N)
-    sizehint!(V, 6n * N)
-    for i in DelaunayTriangulation.each_point_index(tri)
-        # First, i is related to itself, meaning
-        # (i, 1), (i, 2), …, (i, N) are all related.
-        for ℓ in 1:N
-            node = (i - 1) * N + ℓ
-            for j in 1:N
-                node2 = (i - 1) * N + j
-                push!(I, node)
-                push!(J, node2)
-                push!(V, 1.0)
+        empty!(nodes)
+        push!(nodes, i)
+        # Neighbours are undirected, so they give the row nodes for this column block.
+        if DelaunayTriangulation.has_vertex(tri, i)
+            for j in get_neighbours(tri, i)
+                DelaunayTriangulation.is_ghost_vertex(j) && continue
+                push!(nodes, j)
             end
         end
-        !DelaunayTriangulation.has_vertex(tri, i) && continue
-        for j in get_neighbours(tri, i)
-            DelaunayTriangulation.is_ghost_vertex(j) && continue
-            for ℓ in 1:N
-                node = (i - 1) * N + ℓ
-                for k in 1:N
-                    node2 = (j - 1) * N + k
-                    push!(I, node)
-                    push!(J, node2)
-                    push!(V, 1.0)
-                end
-            end
+        sort!(nodes)
+        start = length(rowval) + 1
+        for j in nodes, row in ((j - 1) * N + 1):(j * N)
+            push!(rowval, row)
+        end
+        # All N unknowns at a node have the same row pattern.
+        width = length(nodes) * N
+        resize!(rowval, start - 1 + N * width)
+        col = (i - 1) * N + 1
+        for k in 1:(N - 1)
+            copyto!(rowval, start + k * width, rowval, start, width)
+        end
+        for k in 1:N
+            colptr[col + k] = start + k * width
         end
     end
-    return sparse(I, J, V)
+    return SparseArrays.SparseMatrixCSC(n, n, colptr, rowval, ones(length(rowval)))
 end
 
 @inline function dirichlet_callback(f::F, has_saveat, has_dir) where {F}
