@@ -70,7 +70,7 @@ end
 function combine_duplicated_du!(du, duplicated_du, prob)
     if prob isa FVMSystem
         for i in axes(duplicated_du, 3)
-            du .+= duplicated_du[:, :, i]
+            du .+= view(duplicated_du, :, :, i)
         end
     else
         for _du in eachcol(duplicated_du)

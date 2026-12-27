@@ -107,6 +107,16 @@ end
     prob = example_diffusion_problem()
     @test_throws FVM.InvalidFluxError FVMSystem(prob, prob)
     sys, prob = example_diffusion_problem_system()
+    @testset "Combine threaded system contributions" begin
+        duplicated_du = reshape(collect(1.0:12.0), 2, 2, 3)
+        du = fill(10.0, 2, 2)
+        FVM.combine_duplicated_du!(du, duplicated_du, sys)
+        @test du == [25.0 31.0; 28.0 34.0]
+        @test (@allocated FVM.combine_duplicated_du!(du, duplicated_du, sys)) == 0
+        FVM.combine_duplicated_du!(du, zeros(2, 2, 0), sys)
+        @test du == [40.0 52.0; 46.0 58.0]
+        @test_throws DimensionMismatch FVM.combine_duplicated_du!(du, zeros(3, 2, 1), sys)
+    end
     solsys = solve(sys, TRBDF2(linsolve = KLUFactorization()), saveat = 0.05)
     solsysser = solve(sys, TRBDF2(linsolve = KLUFactorization()), saveat = 0.05, parallel = Val(false))
     solprob = solve(prob, TRBDF2(linsolve = KLUFactorization()), saveat = 0.05)
