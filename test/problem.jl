@@ -5,6 +5,7 @@ using DelaunayTriangulation
 using StructEquality
 using OrdinaryDiffEq
 using LinearSolve
+using SparseArrays: sparse, rowvals, nonzeros
 const FVM = FiniteVolumeMethod
 const DT = DelaunayTriangulation
 @struct_hash_equal FVM.Conditions
@@ -165,6 +166,36 @@ include("test_functions.jl")
         test_jacobian_sparsity(prob)
         @inferred FVM.jacobian_sparsity(prob)
     end
+end
+
+@testset "Jacobian sparsity with missing vertices" begin
+    points = [(0.0, 0.0), (0.25, 0.25), (1.0, 0.0), (0.0, 1.0), (0.5, 0.25)]
+    tri = triangulate(points; skip_points = (2, 5), IntegerType = Int32)
+    @test !DT.has_vertex(tri, 2) && !DT.has_vertex(tri, 5)
+    @test DT.has_ghost_triangles(tri)
+    mesh = FVMGeometry(tri)
+    bc = BoundaryConditions(mesh, (x, y, t, u, p) -> zero(u), Dirichlet)
+    flux = (x, y, t, α, β, γ, p) -> (-α[1], -β[1])
+    prob = FVMProblem(mesh, bc; flux_function = flux, initial_condition = zeros(5), final_time = 1.0)
+    sys = FVMSystem(prob, prob)
+    expected = [
+        1.0 0.0 1.0 1.0 0.0
+        0.0 1.0 0.0 0.0 0.0
+        1.0 0.0 1.0 1.0 0.0
+        1.0 0.0 1.0 1.0 0.0
+        0.0 0.0 0.0 0.0 1.0
+    ]
+    for (p, ref) in ((prob, sparse(expected)), (sys, sparse(kron(expected, ones(2, 2)))))
+        for A in (FVM.jacobian_sparsity(p), ODEProblem(p).f.jac_prototype)
+            @test size(A) == size(ref)
+            @test A.colptr == ref.colptr
+            @test rowvals(A) == rowvals(ref)
+            @test nonzeros(A) == nonzeros(ref)
+        end
+    end
+    empty_tri = DT.Triangulation(NTuple{2, Float64}[])
+    @test FVM.jacobian_sparsity(empty_tri) == sparse(zeros(0, 0))
+    @test FVM.jacobian_sparsity(empty_tri, 2) == sparse(zeros(0, 0))
 end
 
 @testset "FVMSystem" begin
