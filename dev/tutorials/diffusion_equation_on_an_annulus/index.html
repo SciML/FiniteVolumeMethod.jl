@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Diffusion Equation on an Annulus · FiniteVolumeMethod.jl</title><meta name="title" content="Diffusion Equation on an Annulus · FiniteVolumeMethod.jl"/><meta property="og:title" content="Diffusion Equation on an Annulus · FiniteVolumeMethod.jl"/><meta property="twitter:title" content="Diffusion Equation on an Annulus · FiniteVolumeMethod.jl"/><meta name="description" content="Documentation for FiniteVolumeMethod.jl."/><meta property="og:description" content="Documentation for FiniteVolumeMethod.jl."/><meta property="twitter:description" content="Documentation for FiniteVolumeMethod.jl."/><meta property="og:url" content="https://SciML.github.io/FiniteVolumeMethod.jl/tutorials/diffusion_equation_on_an_annulus/"/><meta property="twitter:url" content="https://SciML.github.io/FiniteVolumeMethod.jl/tutorials/diffusion_equation_on_an_annulus/"/><link rel="canonical" href="https://SciML.github.io/FiniteVolumeMethod.jl/tutorials/diffusion_equation_on_an_annulus/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">FiniteVolumeMethod.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Introduction</a></li><li><a class="tocitem" href="../../interface/">Interface</a></li><li><input class="collapse-toggle" id="menuitem-3" type="checkbox" checked/><label class="tocitem" for="menuitem-3"><span class="docs-label">Tutorials</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../overview/">Section Overview</a></li><li><a class="tocitem" href="../diffusion_equation_on_a_square_plate/">Diffusion Equation on a Square Plate</a></li><li><a class="tocitem" href="../diffusion_equation_in_a_wedge_with_mixed_boundary_conditions/">Diffusion Equation in a Wedge with Mixed Boundary Conditions</a></li><li><a class="tocitem" href="../reaction_diffusion_equation_with_a_time_dependent_dirichlet_boundary_condition_on_a_disk/">Reaction-Diffusion Equation with a Time-dependent Dirichlet Boundary Condition on a Disk</a></li><li><a class="tocitem" href="../porous_medium_equation/">Porous-Medium Equation</a></li><li><a class="tocitem" href="../porous_fisher_equation_and_travelling_waves/">Porous-Fisher Equation and Travelling Waves</a></li><li><a class="tocitem" href="../piecewise_linear_and_natural_neighbour_interpolation_for_an_advection_diffusion_equation/">Piecewise Linear and Natural Neighbour Interpolation for an Advection-Diffusion Equation</a></li><li><a class="tocitem" href="../helmholtz_equation_with_inhomogeneous_boundary_conditions/">Helmholtz Equation with Inhomogeneous Boundary Conditions</a></li><li><a class="tocitem" href="../laplaces_equation_with_internal_dirichlet_conditions/">Laplace&#39;s Equation with Internal Dirichlet Conditions</a></li><li><a class="tocitem" href="../equilibrium_temperature_distribution_with_mixed_boundary_conditions_and_using_ensembleproblems/">Equilibrium Temperature Distribution with Mixed Boundary Conditions and using EnsembleProblems</a></li><li><a class="tocitem" href="../reaction_diffusion_brusselator_system_of_pdes/">A Reaction-Diffusion Brusselator System of PDEs</a></li><li><a class="tocitem" href="../gray_scott_model_turing_patterns_from_a_coupled_reaction_diffusion_system/">Gray-Scott Model: Turing Patterns from a Coupled Reaction-Diffusion System</a></li><li class="is-active"><a class="tocitem" href>Diffusion Equation on an Annulus</a><ul class="internal"><li><a class="tocitem" href="#Just-the-code"><span>Just the code</span></a></li></ul></li><li><a class="tocitem" href="../mean_exit_time/">Mean Exit Time</a></li><li><a class="tocitem" href="../solving_mazes_with_laplaces_equation/">Solving Mazes with Laplace&#39;s Equation</a></li><li><a class="tocitem" href="../keller_segel_chemotaxis/">Keller-Segel Model of Chemotaxis</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4" type="checkbox"/><label class="tocitem" for="menuitem-4"><span class="docs-label">Solvers for Specific Problems, and Writing Your Own</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../wyos/overview/">Section Overview</a></li><li><a class="tocitem" href="../../wyos/diffusion_equations/">Diffusion Equations</a></li><li><a class="tocitem" href="../../wyos/mean_exit_time/">Mean Exit Time Problems</a></li><li><a class="tocitem" href="../../wyos/linear_reaction_diffusion_equations/">Linear Reaction-Diffusion Equations</a></li><li><a class="tocitem" href="../../wyos/poissons_equation/">Poisson&#39;s Equation</a></li><li><a class="tocitem" href="../../wyos/laplaces_equation/">Laplace&#39;s Equation</a></li></ul></li><li><a class="tocitem" href="../../math/">Mathematical and Implementation Details</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Diffusion Equation on an Annulus</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Diffusion Equation on an Annulus</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/FiniteVolumeMethod.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/FiniteVolumeMethod.jl/tree/main/docs/src/literate_tutorials/diffusion_equation_on_an_annulus.jl" title="View source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Diffusion-Equation-on-an-Annulus"><a class="docs-heading-anchor" href="#Diffusion-Equation-on-an-Annulus">Diffusion Equation on an Annulus</a><a id="Diffusion-Equation-on-an-Annulus-1"></a><a class="docs-heading-anchor-permalink" href="#Diffusion-Equation-on-an-Annulus" title="Permalink"></a></h1><p>In this tutorial, we consider a diffusion equation on an annulus:</p><p class="math-container">\[\begin{equation}
+\begin{aligned}
+\pdv{u(\vb x, t)}{t} &amp;= \grad^2 u(\vb x, t) &amp; \vb x \in \Omega, \\
+\grad u(\vb x, t) \vdot \vu n(\vb x) &amp;= 0 &amp; \vb x \in \mathcal D(0, 1), \\
+u(\vb x, t) &amp;= c(t) &amp; \vb x \in \mathcal D(0,0.2), \\
+u(\vb x, t) &amp;= u_0(\vb x),
+\end{aligned}
+\end{equation}\]</p><p>demonstrating how we can solve PDEs over multiply-connected domains. Here, <span>$\mathcal D(0, r)$</span> is a circle of radius <span>$r$</span> centred at the origin, <span>$\Omega$</span> is the annulus between <span>$\mathcal D(0,0.2)$</span> and <span>$\mathcal D(0, 1)$</span>, <span>$c(t) = 50[1-\mathrm{e}^{-t/2}]$</span>, and</p><p class="math-container">\[u_0(x) = 10\mathrm{e}^{-25\left[\left(x+\frac12\right)^2+\left(y+\frac12\right)^2\right]} - 10\mathrm{e}^{-45\left[\left(x-\frac12\right)^2+\left(y-\frac12\right)^2\right]} - 5\mathrm{e}^{-50\left[\left(x+\frac{3}{10}\right)^2+\left(y+\frac12\right)^2\right]}.\]</p><p>For the mesh, we use two <code>CircularArc</code>s to define the annulus.</p><pre><code class="language-julia hljs">using DelaunayTriangulation, FiniteVolumeMethod, CairoMakie
+R₁, R₂ = 0.2, 1.0
+inner = CircularArc((R₁, 0.0), (R₁, 0.0), (0.0, 0.0), positive = false)
+outer = CircularArc((R₂, 0.0), (R₂, 0.0), (0.0, 0.0))
+boundary_nodes = [[[outer]], [[inner]]]
+points = NTuple{2, Float64}[]
+tri = triangulate(points; boundary_nodes)
+A = get_area(tri)
+refine!(tri; max_area = 1e-4A)
+triplot(tri)</code></pre><img src="4e398b3d.png" alt="Example block output" width="600" height="450"/><pre><code class="language-julia hljs">mesh = FVMGeometry(tri)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">FVMGeometry with 8900 control volumes, 17482 triangles, and 26382 edges</code></pre><p>Now let us define the boundary conditions. Remember, the order of the boundary conditions follows the order of the boundaries in the mesh. The outer boundary came first, and then came the inner boundary. We can verify that this is the order of the boundary indices as follows:</p><pre><code class="language-julia hljs">fig = Figure()
+ax = Axis(fig[1, 1])
+outer = [get_point(tri, i) for i in get_neighbours(tri, -1)]
+inner = [get_point(tri, i) for i in get_neighbours(tri, -2)]
+triplot!(ax, tri)
+scatter!(ax, outer, color = :red)
+scatter!(ax, inner, color = :blue)
+fig</code></pre><img src="b0b8b89f.png" alt="Example block output" width="600" height="450"/><p>So, the boundary conditions are:</p><pre><code class="language-julia hljs">outer_bc = (x, y, t, u, p) -&gt; zero(u)
+inner_bc = (x, y, t, u, p) -&gt; oftype(u, 50(1 - exp(-t / 2)))
+types = (Neumann, Dirichlet)
+BCs = BoundaryConditions(mesh, (outer_bc, inner_bc), types)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">BoundaryConditions with 2 boundary conditions with types (Neumann, Dirichlet)</code></pre><p>Finally, let&#39;s define the problem and solve it.</p><pre><code class="language-julia hljs">initial_condition_f = (x,
+    y) -&gt; begin
+    10 * exp(-25 * ((x + 0.5) * (x + 0.5) + (y + 0.5) * (y + 0.5))) -
+    5 * exp(-50 * ((x + 0.3) * (x + 0.3) + (y + 0.5) * (y + 0.5))) -
+    10 * exp(-45 * ((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)))
+end
+diffusion_function = (x, y, t, u, p) -&gt; one(u)
+initial_condition = [initial_condition_f(x, y)
+                     for (x, y) in DelaunayTriangulation.each_point(tri)]
+final_time = 2.0
+prob = FVMProblem(mesh, BCs;
+    diffusion_function,
+    final_time,
+    initial_condition)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">FVMProblem with 8900 nodes and time span (0.0, 2.0)</code></pre><pre><code class="language-julia hljs">using OrdinaryDiffEq, OrdinaryDiffEqSDIRK, LinearSolve
+sol = solve(prob, TRBDF2(linsolve = KLUFactorization()), saveat = 0.2)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">retcode: Success
+Interpolation: 1st order linear
+t: 11-element Vector{Float64}:
+ 0.0
+ 0.2
+ 0.4
+ 0.6
+ 0.8
+ 1.0
+ 1.2
+ 1.4
+ 1.6
+ 1.8
+ 2.0
+u: 11-element Vector{Vector{Float64}}:
+ [-1.6918979226151304e-9, -2.1738750708653327e-6, 3.726653172035993e-5, -1.6918979226151364e-9, 3.705953483484758e-5, -0.2105979106615764, 5.175555005801385e-16, 1.1709299175694265, 5.1755544523350865e-16, 0.0020233820430370225  …  -1.5053831567676574e-14, -5.8414232432432216e-9, 0.20539445991217045, 8.864581041316303, -8.551538615868323e-5, -3.0945292061970933e-7, 1.0355969502101425e-8, 6.1360403447259195e-9, -0.0052880764058564666, -4.22544057217505e-5]
+ [0.04071261126900466, 4.720125086650451, 0.8989493407125171, 0.05087635463410259, 0.8303029087502173, -0.16785117056730103, 0.444577081026197, 1.1466872200891087, 0.40234768247520614, 4.720125086650451  …  0.3453491444361945, 0.4585733142842608, 1.0425018305195033, 1.2759137929759055, 0.04689974991954341, 0.4214212120647425, 0.9410959952496701, 0.9297372129657075, -0.08482560184670195, 0.04903611619979969]
+ [1.8416586255744252, 8.402819560077956, 2.250155880924229, 1.8531528449150665, 2.2298937502998744, 1.76886747594367, 2.0498875483002523, 2.327955630958866, 2.0276622100055666, 8.402819560077956  …  2.1403110604253186, 2.4542463240604016, 2.352029896532579, 2.730888532120701, 1.9370156012018063, 2.433936264682111, 2.9573639103242715, 2.9504066394223414, 1.815719344795454, 1.9314572622790116]
+ [4.359846233543993, 11.783217952080765, 4.544159737758723, 4.366419891251236, 4.536220068063604, 4.32701013890946, 4.45613950488339, 4.577126205272097, 4.4457046400466815, 11.783217952080765  …  4.662403458878027, 5.086986347084534, 4.6428060420429995, 5.121784406277984, 4.497587515646166, 5.0694050605937875, 5.598855262169297, 5.594248710992992, 4.365199665397085, 4.4886491653878675]
+ [7.256034682826849, 15.573341434690164, 7.338590681112579, 7.259329844008385, 7.335006051704098, 7.241251428332067, 7.299661176481746, 7.352712092974988, 7.294591214791019, 15.573341434690164  …  7.561112317185281, 8.038937531877588, 7.43650249704531, 7.964746264151609, 7.414077416100773, 8.021892977444375, 8.55651789932593, 8.552951434764811, 7.275208970630801, 7.403531658427093]
+ [10.310584522545046, 19.618894633316046, 10.347253070512574, 10.312242597675205, 10.345454722923373, 10.304034750180872, 10.33019196385698, 10.353002935043756, 10.32753468743391, 19.618894633316046  …  10.612297345698515, 11.105673103771672, 10.443473609128496, 10.985335239931558, 10.475408285489394, 11.089095921018608, 11.615236816333008, 11.612191173964652, 10.335561421140035, 10.464301561589867]
+ [13.374782368676698, 22.39646705337471, 13.390786156001155, 13.37567824928536, 13.389770015145713, 13.371958467869568, 13.38353054617357, 13.392798000955588, 13.381967266636817, 22.39646705337471  …  13.667535155883083, 14.155058019337494, 13.483893971308525, 14.018001998442546, 13.53845889259499, 14.139105654667658, 14.647759325245595, 14.645017103907865, 13.401646633596751, 13.527385704014913]
+ [16.356876346331145, 23.792193047314537, 16.363595278629802, 16.357421018514174, 16.362935338043712, 16.35572948867643, 16.360732597594218, 16.363954113671184, 16.359677149285165, 23.792193047314537  …  16.63654445496048, 17.106724506232432, 16.4524071232682, 16.966621645388624, 16.514859823976785, 17.091509082919668, 17.578472037996047, 17.575936203381914, 16.38368735261077, 16.50415133351225]
+ [19.198143442416452, 26.58390763847425, 19.20071541374861, 19.198522747091747, 19.200225948458243, 19.1977452295081, 19.199804423748148, 19.200364828554118, 19.198997109393712, 26.58390763847425  …  19.462112966071235, 19.908136850420647, 19.284469469604556, 19.77173142200939, 19.347961296896386, 19.893772388050852, 20.354609357423175, 20.352248920509577, 19.22395225674499, 19.337796366047993]
+ [21.86804931853638, 29.324179925585447, 21.86879193428243, 21.868345603130848, 21.868391483632557, 21.867980067208958, 21.868730366737232, 21.868161564232107, 21.86805815989841, 29.324179925585447  …  22.1129718381509, 22.52549758326478, 21.946559081909378, 22.398193314993943, 22.007468996946095, 22.512304859992515, 22.934163780185692, 22.932020071071275, 21.892254420959812, 21.998013544776168]
+ [24.360933405615448, 30.663275970409714, 24.360879760379486, 24.361185398059735, 24.36053099749755, 24.361004626428173, 24.361179050139274, 24.360148203165405, 24.36058359160204, 30.663275970409714  …  24.59353640998196, 24.988783980270757, 24.434587450635693, 24.865670356259567, 24.49332671071538, 24.97608522027105, 25.384313936093186, 25.38224681948901, 24.383965251390073, 24.484333192570592]</code></pre><pre><code class="language-julia hljs">fig = Figure(fontsize = 38)
+for (i, j) in zip(1:3, (1, 6, 11))
+    local ax
+    ax = Axis(fig[1, i], width = 600, height = 600,
+        xlabel = &quot;x&quot;, ylabel = &quot;y&quot;,
+        title = &quot;t = $(sol.t[j])&quot;,
+        titlealign = :left)
+    tricontourf!(ax, tri, sol.u[j], levels = -10:2:40, colormap = :matter)
+    tightlimits!(ax)
+end
+resize_to_layout!(fig)
+fig</code></pre><img src="53218b02.png" alt="Example block output" width="2268" height="779"/><p>To finish this example, let us consider how natural neighbour interpolation can be applied here. The application is more complicated for this problem since the mesh has holes. Before we do that, though, let us show how we could use <code>pl_interpolate</code>, which could be useful if we did not need a higher quality interpolant. Let us interpolate the solution at <span>$t = 1$</span>, which is <code>sol.t[6]</code>. For this, we need to put the ghost triangles back into <code>tri</code> so that we can safely apply <code>jump_and_march</code>. This is done with <code>add_ghost_triangles!</code>.</p><pre><code class="language-julia hljs">add_ghost_triangles!(tri)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Delaunay Triangulation.
+   Number of vertices: 8900
+   Number of triangles: 17482
+   Number of edges: 26382
+   Has boundary nodes: true
+   Has ghost triangles: true
+   Curve-bounded: true
+   Weighted: false
+   Constrained: true</code></pre><p>(Actually, <code>tri</code> already had these ghost triangles, but we are just showing how you would add them back in if needed.)</p><p>Now let&#39;s interpolate.</p><pre><code class="language-julia hljs">x = LinRange(-R₂, R₂, 400)
+y = LinRange(-R₂, R₂, 400)
+interp_vals = zeros(length(x), length(y))
+u = sol.u[6]
+last_triangle = Ref((1, 1, 1))
+for (j, _y) in enumerate(y)
+    for (i, _x) in enumerate(x)
+        T = jump_and_march(tri, (_x, _y), try_points = last_triangle[])
+        last_triangle[] = triangle_vertices(T) # used to accelerate jump_and_march, since the points we&#39;re looking for are close to each other
+        if DelaunayTriangulation.is_ghost_triangle(T) # don&#39;t extrapolate
+            interp_vals[i, j] = NaN
+        else
+            interp_vals[i, j] = pl_interpolate(prob, T, sol.u[6], _x, _y)
+        end
+    end
+end
+fig, ax, sc = contourf(x, y, interp_vals, levels = -10:2:40, colormap = :matter)
+fig</code></pre><img src="fd404886.png" alt="Example block output" width="600" height="450"/><p>Let&#39;s now consider applying NaturalNeighbours.jl. We apply it naively first to highlight some complications.</p><pre><code class="language-julia hljs">using NaturalNeighbours
+_x = vec([x for x in x, y in y]) # NaturalNeighbours.jl needs vector data
+_y = vec([y for x in x, y in y])
+itp = interpolate(tri, u, derivatives = true)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Natural Neighbour Interpolant
+    z: [10.310584522545046, 19.618894633316046, 10.347253070512574, 10.312242597675205, 10.345454722923373, 10.304034750180872, 10.33019196385698, 10.353002935043756, 10.32753468743391, 19.618894633316046  …  10.612297345698515, 11.105673103771672, 10.443473609128496, 10.985335239931558, 10.475408285489394, 11.089095921018608, 11.615236816333008, 11.612191173964652, 10.335561421140035, 10.464301561589867]
+    ∇: [(-0.001025579446076746, -0.016569892018059983), (1245.9603610875338, 43.100117954773786), (0.014394003149847448, -0.021819910291352086), (-0.011033897313597834, 0.0005090101255068512), (-0.020041561110244382, -0.011072262813388058), (0.004251586268392378, 0.0024505126273867534), (-0.013989228295866357, -0.010502239795173295), (0.04591475702025442, 0.0408037113697151), (-0.042103239302339016, 0.00812600416166444), (-2008.31724769428, 2.4209666794230094)  …  (-2.9514234783278366, 1.3112373854764854), (-5.471866409002278, 1.2961477009436295), (0.5935138906353985, 1.648225378343926), (3.312095042893145, 3.6451026019513875), (-2.3527980640931814, -0.37273046758689576), (0.6778514777854301, -5.503638513078096), (5.621096485316872, -4.947418182717461), (5.5012833744302485, -5.080462783428233), (-0.3577102423757814, -0.8970795389640446), (-2.280001097102799, -0.30660080135122697)]
+    H: [(14.978787233543956, -0.042220120188083264, -0.028036665601689666), (-105337.03077238063, 5760.008619947756, -1015.9795933507885), (15.18244484073039, 0.09151517007953329, -0.002767712102653158), (-0.193428998059995, 14.4611520039549, 0.31656235056657206), (0.06731766164181163, 17.06766166899179, 0.043616512785597375), (7.8405853781125, 7.86143479171739, 7.874518145505808), (7.213382298989218, 7.477219861017939, -7.3739378799860935), (5.711321227268281, 5.796857960294972, 5.415447151733766), (6.937950737924925, 6.238562437645767, -6.35262125203639), (-189804.5722819589, 8744.683499179726, 721.2717915693399)  …  (15.282464433730286, 0.044052582149572014, -8.798205877819667), (21.547290430015487, -6.544787867105059, -7.157545815635454), (0.560866573790911, 15.184597453738489, 6.179461452037327), (6.291896831495406, 8.773832998187602, 14.279799793790005), (17.623896766193248, -2.283149968736214, 3.116516242026877), (-7.4322996518694495, 22.281937511301518, -3.9264028996525764), (10.453168166240095, 4.842649923505517, -19.265391519603575), (9.28751268561123, 5.717720421900366, -19.311982361854074), (1.1833469748106606, 14.068113368304674, 5.816081296004234), (17.60986451446338, -2.1940238233446174, 2.7774548222496245)]</code></pre><pre><code class="language-julia hljs">itp_vals = itp(_x, _y; method = Farin())</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">160000-element Vector{Float64}:
+ 10.352855142499262
+ 10.352959454920684
+ 10.353063767342109
+ 10.353168079763531
+ 10.353272392184955
+  ⋮
+ 10.303972665120032
+ 10.303996699528627
+ 10.304020733937222
+ 10.304044768345817
+ 10.304068802754411</code></pre><pre><code class="language-julia hljs">fig, ax,
+sc = contourf(
+    x, y, reshape(itp_vals, length(x), length(y)), colormap = :matter, levels = -10:2:40)
+fig</code></pre><img src="cfd3e260.png" alt="Example block output" width="600" height="450"/><p>The issue here is that the interpolant is trying to extrapolate inside the hole and outside of the annulus. To avoid this, you need to pass <code>project=false</code>.</p><pre><code class="language-julia hljs">itp_vals = itp(_x, _y; method = Farin(), project = false)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">160000-element Vector{Float64}:
+ Inf
+ Inf
+ Inf
+ Inf
+ Inf
+  ⋮
+ Inf
+ Inf
+ Inf
+ Inf
+ Inf</code></pre><pre><code class="language-julia hljs">fig, ax,
+sc = contourf(
+    x, y, reshape(itp_vals, length(x), length(y)), colormap = :matter, levels = -10:2:40)
+fig</code></pre><img src="335f8ffe.png" alt="Example block output" width="600" height="450"/><h2 id="Just-the-code"><a class="docs-heading-anchor" href="#Just-the-code">Just the code</a><a id="Just-the-code-1"></a><a class="docs-heading-anchor-permalink" href="#Just-the-code" title="Permalink"></a></h2><p>An uncommented version of this example is given below. You can view the source code for this file <a href="https://github.com/SciML/FiniteVolumeMethod.jl/tree/main/docs/src/literate_tutorials/diffusion_equation_on_an_annulus.jl">here</a>.</p><pre><code class="language-julia hljs">using DelaunayTriangulation, FiniteVolumeMethod, CairoMakie
+R₁, R₂ = 0.2, 1.0
+inner = CircularArc((R₁, 0.0), (R₁, 0.0), (0.0, 0.0), positive = false)
+outer = CircularArc((R₂, 0.0), (R₂, 0.0), (0.0, 0.0))
+boundary_nodes = [[[outer]], [[inner]]]
+points = NTuple{2, Float64}[]
+tri = triangulate(points; boundary_nodes)
+A = get_area(tri)
+refine!(tri; max_area = 1e-4A)
+triplot(tri)
+
+mesh = FVMGeometry(tri)
+
+fig = Figure()
+ax = Axis(fig[1, 1])
+outer = [get_point(tri, i) for i in get_neighbours(tri, -1)]
+inner = [get_point(tri, i) for i in get_neighbours(tri, -2)]
+triplot!(ax, tri)
+scatter!(ax, outer, color = :red)
+scatter!(ax, inner, color = :blue)
+fig
+
+outer_bc = (x, y, t, u, p) -&gt; zero(u)
+inner_bc = (x, y, t, u, p) -&gt; oftype(u, 50(1 - exp(-t / 2)))
+types = (Neumann, Dirichlet)
+BCs = BoundaryConditions(mesh, (outer_bc, inner_bc), types)
+
+initial_condition_f = (x,
+    y) -&gt; begin
+    10 * exp(-25 * ((x + 0.5) * (x + 0.5) + (y + 0.5) * (y + 0.5))) -
+    5 * exp(-50 * ((x + 0.3) * (x + 0.3) + (y + 0.5) * (y + 0.5))) -
+    10 * exp(-45 * ((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)))
+end
+diffusion_function = (x, y, t, u, p) -&gt; one(u)
+initial_condition = [initial_condition_f(x, y)
+                     for (x, y) in DelaunayTriangulation.each_point(tri)]
+final_time = 2.0
+prob = FVMProblem(mesh, BCs;
+    diffusion_function,
+    final_time,
+    initial_condition)
+
+using OrdinaryDiffEq, OrdinaryDiffEqSDIRK, LinearSolve
+sol = solve(prob, TRBDF2(linsolve = KLUFactorization()), saveat = 0.2)
+
+fig = Figure(fontsize = 38)
+for (i, j) in zip(1:3, (1, 6, 11))
+    local ax
+    ax = Axis(fig[1, i], width = 600, height = 600,
+        xlabel = &quot;x&quot;, ylabel = &quot;y&quot;,
+        title = &quot;t = $(sol.t[j])&quot;,
+        titlealign = :left)
+    tricontourf!(ax, tri, sol.u[j], levels = -10:2:40, colormap = :matter)
+    tightlimits!(ax)
+end
+resize_to_layout!(fig)
+fig
+
+add_ghost_triangles!(tri)
+
+x = LinRange(-R₂, R₂, 400)
+y = LinRange(-R₂, R₂, 400)
+interp_vals = zeros(length(x), length(y))
+u = sol.u[6]
+last_triangle = Ref((1, 1, 1))
+for (j, _y) in enumerate(y)
+    for (i, _x) in enumerate(x)
+        T = jump_and_march(tri, (_x, _y), try_points = last_triangle[])
+        last_triangle[] = triangle_vertices(T) # used to accelerate jump_and_march, since the points we&#39;re looking for are close to each other
+        if DelaunayTriangulation.is_ghost_triangle(T) # don&#39;t extrapolate
+            interp_vals[i, j] = NaN
+        else
+            interp_vals[i, j] = pl_interpolate(prob, T, sol.u[6], _x, _y)
+        end
+    end
+end
+fig, ax, sc = contourf(x, y, interp_vals, levels = -10:2:40, colormap = :matter)
+fig
+
+using NaturalNeighbours
+_x = vec([x for x in x, y in y]) # NaturalNeighbours.jl needs vector data
+_y = vec([y for x in x, y in y])
+itp = interpolate(tri, u, derivatives = true)
+
+itp_vals = itp(_x, _y; method = Farin())
+
+fig, ax,
+sc = contourf(
+    x, y, reshape(itp_vals, length(x), length(y)), colormap = :matter, levels = -10:2:40)
+fig
+
+itp_vals = itp(_x, _y; method = Farin(), project = false)
+
+fig, ax,
+sc = contourf(
+    x, y, reshape(itp_vals, length(x), length(y)), colormap = :matter, levels = -10:2:40)
+fig</code></pre><ul><li><ul><li><ul><li></li></ul></li></ul></li></ul><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../gray_scott_model_turing_patterns_from_a_coupled_reaction_diffusion_system/">« Gray-Scott Model: Turing Patterns from a Coupled Reaction-Diffusion System</a><a class="docs-footer-nextpage" href="../mean_exit_time/">Mean Exit Time »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 08:16">Monday 28 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
