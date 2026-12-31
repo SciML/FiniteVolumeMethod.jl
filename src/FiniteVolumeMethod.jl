@@ -138,7 +138,9 @@ using PrecompileTools: PrecompileTools, @compile_workload, @setup_workload
         steady_prob = SteadyFVMProblem(prob)
         nl_prob = SteadyStateProblem(steady_prob)
 
-        # Compile a system
+        # Compile a system. The rectangle is built with integer and with floating-point limits,
+        # which are specialised separately.
+        triangulate_rectangle(0.0, 100.0, 0.0, 100.0, 5, 5, single_boundary = true)
         tri = triangulate_rectangle(0, 100, 0, 100, 5, 5, single_boundary = true)
         mesh = FVMGeometry(tri)
         bc_u = (x, y, t, (u, v), p) -> zero(u)
